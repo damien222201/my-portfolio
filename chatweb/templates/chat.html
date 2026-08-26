@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>chatweb :: {{ user.username }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/terminal.css') }}">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="user-tag"><span class="at">@</span>{{ user.username }}</div>
+      <div class="status-line"><span class="dot"></span>connected</div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">direct messages</div>
+      <div class="search-row">
+        <input type="text" id="user-search" placeholder="find username...">
+        <button id="user-search-btn">go</button>
+      </div>
+      <div class="search-results" id="search-results"></div>
+    </div>
+
+    <div class="sidebar-section" style="border-bottom:none; flex:1; display:flex; flex-direction:column; min-height:0;">
+      <div class="sidebar-section-title">
+        <span>channels</span>
+        <button id="new-group-btn">+ new</button>
+      </div>
+      <div class="channel-list" id="channel-list">
+        <div class="channel-item" style="color:var(--fg-dim); cursor:default;">no active chats yet</div>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <button id="logout-btn">./logout</button>
+    </div>
+  </aside>
+
+  <main class="chat-pane">
+    <div class="chat-header">
+      <div>
+        <div class="channel-title" id="channel-title"><span class="prefix">~/</span>select a chat</div>
+        <div class="channel-meta" id="channel-meta">dm a username or open a group to begin</div>
+      </div>
+      <button class="invite-link-btn hidden" id="invite-btn">get invite link</button>
+    </div>
+
+    <div class="messages-view" id="messages-view">
+      <div class="empty-state">
+        <div class="big">&gt;_</div>
+        <div>no channel open</div>
+        <div style="margin-top:6px; font-size:0.75rem;">search a username on the left, or create/join a group</div>
+      </div>
+    </div>
+
+    <div class="composer">
+      <span class="prompt-sym">$</span>
+      <input type="text" id="msg-input" placeholder="type a message and hit enter..." disabled>
+      <button id="send-btn" disabled>send</button>
+    </div>
+  </main>
+</div>
+
+<!-- New group modal -->
+<div class="modal-overlay hidden" id="new-group-modal">
+  <div class="modal-box">
+    <h3>create group</h3>
+    <div class="field">
+      <label>group name</label>
+      <input type="text" id="group-name-input" placeholder="e.g. hexene-corp">
+    </div>
+    <div class="modal-actions">
+      <button id="group-cancel-btn">cancel</button>
+      <button id="group-create-btn">create</button>
+    </div>
+  </div>
+</div>
+
+<!-- Invite link modal -->
+<div class="modal-overlay hidden" id="invite-modal">
+  <div class="modal-box">
+    <h3>invite link</h3>
+    <p style="font-size:0.8rem; color:var(--fg-dim);">anyone with this link can join the group instantly.</p>
+    <div class="invite-display" id="invite-link-text"></div>
+    <div class="modal-actions">
+      <button id="invite-copy-btn">copy</button>
+      <button id="invite-close-btn">close</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
+<script src="{{ url_for('static', filename='js/terminal.js') }}"></script>
+<script>
+window.CURRENT_USER = {{ user.username|tojson }};
+</script>
+</body>
+</html>

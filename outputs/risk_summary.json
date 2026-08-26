@@ -1,0 +1,13 @@
+{
+  "portfolio_value": 1234567,
+  "daily_var_95_pct": -2.8,
+  "daily_var_95_dollar": -34546.87,
+  "expected_shortfall_95_pct": -3.62,
+  "annualized_return_pct": 26.21,
+  "annualized_volatility_pct": 29.05,
+  "sharpe_ratio": 0.9,
+  "max_sharpe_return_pct": 31.29,
+  "max_sharpe_volatility_pct": 27.25,
+  "max_sharpe_sharpe": 1.15,
+  "min_vol_volatility_pct": 24.65
+}

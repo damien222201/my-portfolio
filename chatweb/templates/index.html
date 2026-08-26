@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>chatweb :: authenticate</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/terminal.css') }}">
+</head>
+<body>
+<div class="boot-screen">
+  <div class="terminal-window">
+    <div class="terminal-titlebar">
+      <span class="dots"><span></span><span></span><span></span></span>
+      <span>chatweb@root: ~/auth</span>
+      <span></span>
+    </div>
+    <div class="terminal-body">
+      <pre class="ascii-logo">▛▀▖▄▄▄▄▄ ▄ ▄▖  ▄▖▖▖▄▖▄▖
+▐  ▐ ▐ ▐ ▐▛▚▖▐  ▌ ▙▘▙▘▐▐▛▚▖▐
+▙▄▘▐ ▐ ▐ ▐▌▐▌▐▄▖▙▖▌▌▐▌▐▙▟▐▌▐</pre>
+      <p class="boot-line">[<span class="ok">OK</span>] terminal ready</p>
+      <p class="boot-line">[<span class="ok">OK</span>] socket layer initialized</p>
+      <p class="boot-line">awaiting credentials<span class="blink">_</span></p>
+
+      <div class="tabs">
+        <div class="tab active" data-tab="login">login</div>
+        <div class="tab" data-tab="register">register</div>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="login-form">
+        <div class="field">
+          <label>username or email</label>
+          <input type="text" id="login-username" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label>password</label>
+          <input type="password" id="login-password" autocomplete="current-password" required>
+        </div>
+        <div class="submit-row">
+          <button type="submit">./login</button>
+        </div>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="register-form" class="hidden">
+        <div class="field">
+          <label>email</label>
+          <input type="email" id="reg-email" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label>desired username</label>
+          <input type="text" id="reg-username" autocomplete="username" minlength="3" maxlength="20" required>
+        </div>
+        <div class="field">
+          <label>password (min 6 chars)</label>
+          <input type="password" id="reg-password" autocomplete="new-password" minlength="6" required>
+        </div>
+        <div class="submit-row">
+          <button type="submit">./register</button>
+        </div>
+      </form>
+
+      <div id="msg-box" class="msg-line hidden"></div>
+
+      {% if error %}
+      <div class="msg-line">{{ error }}</div>
+      {% endif %}
+
+      <p class="footer-hint">no ads. no tracking. just a terminal for talking to people.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const tabs = document.querySelectorAll('.tab');
+const loginForm = document.getElementById('login-form');
+const registerForm = document.getElementById('register-form');
+const msgBox = document.getElementById('msg-box');
+
+tabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    tabs.forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    msgBox.classList.add('hidden');
+    if (tab.dataset.tab === 'login') {
+      loginForm.classList.remove('hidden');
+      registerForm.classList.add('hidden');
+    } else {
+      loginForm.classList.add('hidden');
+      registerForm.classList.remove('hidden');
+    }
+  });
+});
+
+function showMsg(text, ok) {
+  msgBox.textContent = (ok ? '[ok] ' : '[error] ') + text;
+  msgBox.classList.remove('hidden');
+  msgBox.classList.toggle('ok', !!ok);
+}
+
+loginForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const username = document.getElementById('login-username').value.trim();
+  const password = document.getElementById('login-password').value;
+  try {
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+    const data = await res.json();
+    if (!res.ok) { showMsg(data.error || 'login failed'); return; }
+    showMsg('access granted. redirecting' , true);
+    setTimeout(() => window.location.href = data.redirect, 400);
+  } catch (err) {
+    showMsg('connection error');
+  }
+});
+
+registerForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = document.getElementById('reg-email').value.trim();
+  const username = document.getElementById('reg-username').value.trim();
+  const password = document.getElementById('reg-password').value;
+  try {
+    const res = await fetch('/api/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, username, password })
+    });
+    const data = await res.json();
+    if (!res.ok) { showMsg(data.error || 'registration failed'); return; }
+    showMsg('account created. welcome, ' + data.username, true);
+    setTimeout(() => window.location.href = data.redirect, 500);
+  } catch (err) {
+    showMsg('connection error');
+  }
+});
+</script>
+</body>
+</html>
